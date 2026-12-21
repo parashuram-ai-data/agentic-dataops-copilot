@@ -51,17 +51,34 @@ gates, eval loop and production deployment view:
 [docs/complete-architecture.md](docs/complete-architecture.md).
 Layering view: [docs/clean-architecture.md](docs/clean-architecture.md).
 
-**Measured results** (`python -m evals.run_evals`, deterministic provider)
+## Measured Results — What We Achieved
+
+A complete multi-agent diagnosis system that runs **fully offline at zero
+LLM cost**, gets every clean incident right, retrieves the right runbook
+every time, generates SQL fixes that pass sandbox validation, and pauses
+for human approval — in ~45 ms per incident. On deliberately ambiguous
+incidents it still gets 76% right and names its misses.
 
 | Set | n | Classification | Fix match | Runbook top-1 | Patch validation | p50 latency |
 |---|---|---|---|---|---|---|
-| Clean synthetic | 50 | 100% | 100% | 100% | 100% | ~45 ms |
-| Harder ambiguous | 25 | 76% | 76% | 80% | 88% | ~48 ms |
+| Clean synthetic | 50 | **100%** (50/50) | **100%** | **100%** | **100%** | ~45 ms |
+| Harder ambiguous | 25 | **76%** (19/25) | **76%** | **80%** | **88%** | ~48 ms |
 
-The clean set is separable by design — a sanity baseline, not a production
-claim. The harder set is the honest number: secondary defects and generic
-logs cause real misses, listed by the eval runner. Quality gates on both
-sets run in CI. An LLM provider must beat these numbers to justify its cost.
+**How to read this:** the clean set (10 incidents per failure class, clear
+signals) proves the pipeline works end to end — it is a sanity baseline,
+not a production claim. The harder set dilutes the primary signal, bleeds
+in a secondary defect's metrics, and removes class keywords from logs;
+76% there is the honest number, and three misses are `unknown` at zero
+confidence — the system declines to guess rather than misdiagnosing.
+Patch validation means the generated SQL actually executed in a DuckDB
+sandbox seeded with the defect and passed guardrail, contract, null and
+uniqueness checks. Quality gates on both sets run in CI, so a regression
+fails the build. An LLM provider must beat this deterministic baseline on
+the same suite to justify its cost.
+
+Full explanation — metric definitions, achievements, limitations and
+reproduction steps: [docs/results.md](docs/results.md).
+Reproduce: `python -m evals.run_evals`.
 
 **Roadmap**
 - Next: real ADF/Databricks tool handlers, Azure OpenAI eval comparison,
