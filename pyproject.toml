@@ -4,12 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-dataops-copilot"
-version = "0.1.0"
+version = "0.2.0"
 description = "Multi-agent copilot that diagnoses data pipeline incidents and proposes validated fixes with human approval."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.7",
+    "langgraph>=0.2",
 ]
 
 [project.optional-dependencies]
@@ -19,7 +20,9 @@ dev = [
 ]
 llm = [
     "openai>=1.30",
-    "langgraph>=0.2",
+]
+pgvector = [
+    "psycopg[binary]>=3.1",
 ]
 api = [
     "fastapi>=0.110",
