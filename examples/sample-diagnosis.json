@@ -1,0 +1,207 @@
+{
+  "incident_id": "INC-0011",
+  "classification": {
+    "incident_type": "null_spike",
+    "severity": "high",
+    "confidence": 1.0,
+    "signals": [
+      "log contains 'null_rate' -> null_spike",
+      "log contains 'excessive nulls' -> null_spike",
+      "log contains 'dq gate failed' -> null_spike",
+      "null_rate=59.49% vs baseline 1.00%"
+    ]
+  },
+  "report": {
+    "incident_type": "null_spike",
+    "root_cause": "Upstream source started emitting nulls for a required field, breaching the data-quality threshold.",
+    "confidence": 1.0,
+    "evidence": [
+      {
+        "source": "log",
+        "detail": "2026-12-21T02:00:00Z WARN  data quality check: null_rate(customer_id) above threshold"
+      },
+      {
+        "source": "log",
+        "detail": "2026-12-21T02:00:00Z ERROR DQ gate failed: required field customer_id has excessive nulls"
+      },
+      {
+        "source": "log",
+        "detail": "2026-12-21T02:00:00Z ERROR pipeline=databricks_payments_etl quarantined batch table=gold.payments_daily"
+      },
+      {
+        "source": "metrics",
+        "detail": "rows=50000/50000 null_rate=59.49% dup_rate=0.19% parse_error_rate=0.26% freshness_lag=0.61h"
+      },
+      {
+        "source": "runbook:runbook:null_spike#0",
+        "detail": "# Runbook: Null Spike"
+      },
+      {
+        "source": "runbook:runbook:type_format_change#0",
+        "detail": "# Runbook: Type / Format Change"
+      },
+      {
+        "source": "runbook:runbook:schema_drift#0",
+        "detail": "# Runbook: Schema Drift"
+      }
+    ],
+    "hypotheses": [
+      {
+        "incident_type": "null_spike",
+        "explanation": "Upstream source started emitting nulls for a required field, breaching the data-quality threshold.",
+        "confidence": 1.0
+      }
+    ],
+    "recommended_fix_class": "null_handling_and_source_contract",
+    "next_steps": [
+      "Identify which upstream field started emitting nulls",
+      "Agree a null-handling rule (reject, default, or quarantine)",
+      "Add a source data contract with null-rate SLA"
+    ]
+  },
+  "agent_trace": [
+    "triage: null_spike severity=high confidence=1.00",
+    "investigator(loop=0): tool_calls=4/4 evidence=7 runbook_hits=3",
+    "root_cause[deterministic]: fix_class=null_handling_and_source_contract confidence=1.00",
+    "fix_generator: null_handling_and_source_contract guardrails=ok",
+    "validator: PASSED checks=6/6 rows 20->8",
+    "human_approval: approved"
+  ],
+  "duration_ms": 80.97,
+  "requires_human_approval": true,
+  "evidence_bundle": {
+    "evidence": [
+      {
+        "source": "log",
+        "detail": "2026-12-21T02:00:00Z WARN  data quality check: null_rate(customer_id) above threshold"
+      },
+      {
+        "source": "log",
+        "detail": "2026-12-21T02:00:00Z ERROR DQ gate failed: required field customer_id has excessive nulls"
+      },
+      {
+        "source": "log",
+        "detail": "2026-12-21T02:00:00Z ERROR pipeline=databricks_payments_etl quarantined batch table=gold.payments_daily"
+      },
+      {
+        "source": "metrics",
+        "detail": "rows=50000/50000 null_rate=59.49% dup_rate=0.19% parse_error_rate=0.26% freshness_lag=0.61h"
+      },
+      {
+        "source": "runbook:runbook:null_spike#0",
+        "detail": "# Runbook: Null Spike"
+      },
+      {
+        "source": "runbook:runbook:type_format_change#0",
+        "detail": "# Runbook: Type / Format Change"
+      },
+      {
+        "source": "runbook:runbook:schema_drift#0",
+        "detail": "# Runbook: Schema Drift"
+      }
+    ],
+    "runbook_hits": [
+      {
+        "citation_id": "runbook:null_spike#0",
+        "source_file": "null_spike.md",
+        "text": "# Runbook: Null Spike\nSymptoms: DQ gate fails on required-field null rate.\nChecks: which field, since when, upstream release/change log.\nFix: agree null-handling rule, quarantine bad rows, add null-rate SLA contract.",
+        "score": 0.4903
+      },
+      {
+        "citation_id": "runbook:type_format_change#0",
+        "source_file": "type_format_change.md",
+        "text": "# Runbook: Type / Format Change\nSymptoms: parse/cast errors spike, e.g. date format changed upstream.\nChecks: sample raw values before/after, column type in source schema.\nFix: parser accepts both formats during transition, reprocess quarantined rows.",
+        "score": 0.1021
+      },
+      {
+        "citation_id": "runbook:schema_drift#0",
+        "source_file": "schema_drift.md",
+        "text": "# Runbook: Schema Drift\nSymptoms: \"cannot resolve column\", schema mismatch, zero rows written.\nChecks: diff upstream schema vs contract; find renamed/dropped columns.\nFix: update schema mapping, add schema-contract validation, backfill.",
+        "score": 0.0971
+      }
+    ],
+    "tool_calls": [
+      {
+        "tool_name": "get_pipeline_logs",
+        "arguments": {
+          "incident_id": "INC-0011"
+        },
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "tool_name": "get_schema_diff",
+        "arguments": {
+          "incident_id": "INC-0011"
+        },
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "tool_name": "check_data_quality",
+        "arguments": {
+          "incident_id": "INC-0011"
+        },
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "tool_name": "search_runbooks",
+        "arguments": {
+          "query": "null spike",
+          "top_k": 3
+        },
+        "ok": true,
+        "detail": ""
+      }
+    ]
+  },
+  "provider": "deterministic",
+  "investigation_loops": 0,
+  "patch": {
+    "fix_class": "null_handling_and_source_contract",
+    "sql": "SELECT id, customer_id, amount, status, event_ts, updated_at FROM source_data WHERE customer_id IS NOT NULL",
+    "explanation": "Quarantine rows with null customer_id instead of failing the load; agree a null-rate SLA contract with the source owner.",
+    "guardrail_ok": true,
+    "guardrail_notes": []
+  },
+  "validation": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "guardrails",
+        "passed": true,
+        "detail": "read-only SELECT, no forbidden SQL"
+      },
+      {
+        "name": "patch_executes",
+        "passed": true,
+        "detail": "returned 8 rows"
+      },
+      {
+        "name": "contract_columns",
+        "passed": true,
+        "detail": "all contract columns present"
+      },
+      {
+        "name": "non_empty_output",
+        "passed": true,
+        "detail": "8 rows after patch"
+      },
+      {
+        "name": "no_null_customer_id",
+        "passed": true,
+        "detail": "0 null customer_id rows"
+      },
+      {
+        "name": "unique_primary_key",
+        "passed": true,
+        "detail": "0 duplicate ids"
+      }
+    ],
+    "sandbox_rows_before": 20,
+    "sandbox_rows_after": 8
+  },
+  "approval_status": "approved",
+  "thread_id": "d8a61f478e90434180c7250119c7e24d"
+}
