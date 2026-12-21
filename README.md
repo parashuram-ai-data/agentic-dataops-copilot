@@ -11,8 +11,8 @@ applying anything.**
 ![Evals](https://img.shields.io/badge/evals-CI%20quality%20gates-green)
 
 > **For recruiters — 30-second summary:** I am a Senior Azure Data Engineer
-> (Databricks, PySpark, ADF) moving into Generative / Agentic AI. This
-> project is where those two worlds meet: five cooperating agents built on
+> working in Generative AI (Azure Databricks, PySpark, ADF, Azure OpenAI,
+> RAG, LLMs). This project is where those two worlds meet: five cooperating agents built on
 > LangGraph, typed tool calling, runbook RAG with citations, SQL
 > guardrails, sandbox validation, a human-in-the-loop approval interrupt,
 > and an eval suite with CI quality gates. It runs fully offline at zero
@@ -180,8 +180,9 @@ comparison against the baseline · persistent checkpointer · hosted demo.
 
 ## About the author
 
-**Parashuram G** — Senior Azure Data Engineer (Azure Databricks, PySpark,
-ADF) building toward Generative / Agentic AI engineering roles.
+**Parashuram G** — Senior Azure Data Engineer working in Generative AI
+(Azure Databricks, PySpark, ADF, Azure OpenAI, RAG, LLMs), focused on
+Agentic AI engineering.
 Portfolio: [parashuram-ai-data.github.io](https://parashuram-ai-data.github.io/) ·
 LinkedIn: [linkedin.com/in/parashuram-g-30b465451](https://www.linkedin.com/in/parashuram-g-30b465451)
 
