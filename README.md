@@ -33,6 +33,12 @@ Root-Cause agents, CLI, baseline eval, tests, CI.
 Everything runs **fully offline** by default — no API keys. The
 deterministic provider is the measured baseline the LLM provider must beat.
 
+## Demo
+
+![Demo](docs/assets/demo.svg)
+
+Full captured output, API flow and UI instructions: [docs/demo.md](docs/demo.md).
+
 **Measured results** (`python -m evals.run_evals`, deterministic provider)
 
 | Set | n | Classification | Fix match | Runbook top-1 | Patch validation | p50 latency |
