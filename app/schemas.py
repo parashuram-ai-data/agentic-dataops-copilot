@@ -119,6 +119,36 @@ class EvidenceBundle(BaseModel):
     tool_calls: list[ToolCallRecord] = Field(default_factory=list)
 
 
+class PatchProposal(BaseModel):
+    """A proposed fix. Never applied without validation + human approval."""
+
+    fix_class: str
+    sql: str
+    explanation: str
+    guardrail_ok: bool
+    guardrail_notes: list[str] = Field(default_factory=list)
+
+
+class ValidationCheck(BaseModel):
+    name: str
+    passed: bool
+    detail: str
+
+
+class ValidationResult(BaseModel):
+    passed: bool
+    checks: list[ValidationCheck]
+    sandbox_rows_before: int = Field(ge=0)
+    sandbox_rows_after: int = Field(ge=0)
+
+
+class ApprovalStatus(str, Enum):
+    NOT_REQUESTED = "not_requested"
+    AWAITING = "awaiting_approval"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
 class DiagnosisResult(BaseModel):
     incident_id: str
     classification: IncidentClassification
@@ -129,3 +159,7 @@ class DiagnosisResult(BaseModel):
     evidence_bundle: EvidenceBundle | None = None
     provider: str = "deterministic"
     investigation_loops: int = 0
+    patch: PatchProposal | None = None
+    validation: ValidationResult | None = None
+    approval_status: ApprovalStatus = ApprovalStatus.NOT_REQUESTED
+    thread_id: str | None = None

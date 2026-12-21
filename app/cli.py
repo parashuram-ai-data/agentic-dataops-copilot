@@ -32,7 +32,12 @@ def _demo(args: argparse.Namespace) -> int:
     if args.graph:
         from app.graph import run_graph
 
-        result = run_graph(labelled.incident, provider=get_provider(args.provider))
+        decision = True if args.approve else (False if args.reject else None)
+        result = run_graph(
+            labelled.incident,
+            provider=get_provider(args.provider),
+            auto_decision=decision,
+        )
     else:
         result = DiagnosisPipeline().run(labelled.incident)
 
@@ -60,8 +65,23 @@ def _demo(args: argparse.Namespace) -> int:
     print("Next steps:")
     for step in result.report.next_steps:
         print(f"  - {step}")
-    print(f"\nHuman approval required: {result.requires_human_approval} "
+    if result.patch:
+        print(f"\nProposed patch ({result.patch.fix_class}):")
+        print(f"  {result.patch.sql}")
+        print(f"  {result.patch.explanation}")
+    if result.validation:
+        status = "PASSED" if result.validation.passed else "FAILED"
+        print(f"\nSandbox validation: {status} "
+              f"(rows {result.validation.sandbox_rows_before} -> "
+              f"{result.validation.sandbox_rows_after})")
+        for check in result.validation.checks:
+            mark = "ok " if check.passed else "FAIL"
+            print(f"  [{mark}] {check.name}: {check.detail}")
+    print(f"\nApproval status: {result.approval_status.value} "
           f"(diagnosed in {result.duration_ms} ms)")
+    if result.approval_status.value == "awaiting_approval":
+        print("Run paused at human approval. Re-run with --approve or --reject, "
+              "or use the API/UI to decide.")
     return 0
 
 
@@ -127,6 +147,8 @@ def main(argv: list[str] | None = None) -> int:
         default="deterministic",
         choices=["deterministic", "azure_openai"],
     )
+    demo.add_argument("--approve", action="store_true", help="Approve the patch")
+    demo.add_argument("--reject", action="store_true", help="Reject the patch")
     demo.set_defaults(func=_demo)
 
     search = sub.add_parser("search-runbooks", help="Search runbooks via RAG")
