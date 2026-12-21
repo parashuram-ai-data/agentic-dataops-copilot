@@ -39,14 +39,17 @@ deterministic provider is the measured baseline the LLM provider must beat.
 
 Full captured output, API flow and UI instructions: [docs/demo.md](docs/demo.md).
 
-## Clean Architecture
+## Complete Architecture
 
-![Clean architecture](docs/assets/clean-architecture.svg)
+![Complete architecture](docs/assets/complete-architecture.svg)
 
-Dependencies point inward: domain contracts → application (agents + graph)
-→ infrastructure adapters (LLM, RAG, tools, sandbox) → interface
-(FastAPI / CLI / Streamlit). Full layer-by-layer explanation:
-[docs/clean-architecture.md](docs/clean-architecture.md).
+End to end: pipeline failure → triage → investigator (typed tools +
+runbook RAG) → root-cause → fix generator → SQL guardrails → DuckDB
+sandbox validation → human-approval interrupt → incident report.
+Full data flow, sequence diagram, state machine, contracts, safety
+gates, eval loop and production deployment view:
+[docs/complete-architecture.md](docs/complete-architecture.md).
+Layering view: [docs/clean-architecture.md](docs/clean-architecture.md).
 
 **Measured results** (`python -m evals.run_evals`, deterministic provider)
 
