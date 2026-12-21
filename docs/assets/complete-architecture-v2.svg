@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820">
+<rect width="1400" height="820" fill="#0b1220"/>
+<text x="700" y="58" text-anchor="middle" font-family="sans-serif" font-size="36" font-weight="bold" fill="#e8f0fe">Complete Architecture — End-to-End Data Flow</text>
+<text x="700" y="94" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#8fb3e8">Agentic DataOps Copilot · every box is a real module in this repo</text>
+<rect x="40" y="150" width="210" height="150" rx="16" fill="#111c30" stroke="#ffd479" stroke-width="2"/>
+<text x="145.0" y="192" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#ffd479">1 · TRIGGER</text>
+<text x="145.0" y="228" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">Pipeline fails</text>
+<text x="145.0" y="258" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">ADF / Databricks</text>
+<text x="145.0" y="288" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">(synthetic today)</text>
+<rect x="290" y="150" width="230" height="150" rx="16" fill="#111c30" stroke="#8fb3e8" stroke-width="2"/>
+<text x="405.0" y="192" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#8fb3e8">2 · ENTRY POINTS</text>
+<text x="405.0" y="228" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">CLI · FastAPI</text>
+<text x="405.0" y="258" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">Streamlit UI</text>
+<text x="405.0" y="288" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">IncidentInput</text>
+<rect x="560" y="150" width="230" height="150" rx="16" fill="#111c30" stroke="#7ee2a8" stroke-width="2"/>
+<text x="675.0" y="192" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#7ee2a8">3 · TRIAGE AGENT</text>
+<text x="675.0" y="228" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">logs + metrics</text>
+<text x="675.0" y="258" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">schema diff</text>
+<text x="675.0" y="288" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">type·severity·conf</text>
+<rect x="830" y="150" width="260" height="150" rx="16" fill="#111c30" stroke="#7ee2a8" stroke-width="2"/>
+<text x="960.0" y="192" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#7ee2a8">4 · INVESTIGATOR</text>
+<text x="960.0" y="228" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">4 typed tools</text>
+<text x="960.0" y="258" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">runbook RAG</text>
+<text x="960.0" y="288" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">EvidenceBundle</text>
+<rect x="1130" y="150" width="230" height="150" rx="16" fill="#111c30" stroke="#c4b5fd" stroke-width="2"/>
+<text x="1245.0" y="192" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#c4b5fd">5 · ROOT CAUSE</text>
+<text x="1245.0" y="228" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">evidence-cited</text>
+<text x="1245.0" y="258" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">deterministic /</text>
+<text x="1245.0" y="288" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">Azure OpenAI</text>
+<rect x="1130" y="430" width="230" height="150" rx="16" fill="#111c30" stroke="#fda4af" stroke-width="2"/>
+<text x="1245.0" y="472" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#fda4af">6 · FIX GENERATOR</text>
+<text x="1245.0" y="508" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">read-only SQL</text>
+<text x="1245.0" y="538" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">patch proposal</text>
+<text x="1245.0" y="568" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">guardrails ✓</text>
+<rect x="830" y="430" width="260" height="150" rx="16" fill="#111c30" stroke="#fda4af" stroke-width="2"/>
+<text x="960.0" y="472" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#fda4af">7 · VALIDATOR</text>
+<text x="960.0" y="508" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">DuckDB sandbox</text>
+<text x="960.0" y="538" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">6 DQ checks</text>
+<text x="960.0" y="568" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">rows before→after</text>
+<rect x="560" y="430" width="230" height="150" rx="16" fill="#111c30" stroke="#ffd479" stroke-width="2"/>
+<text x="675.0" y="472" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#ffd479">8 · HUMAN APPROVAL</text>
+<text x="675.0" y="508" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">LangGraph interrupt</text>
+<text x="675.0" y="538" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">run PAUSES</text>
+<text x="675.0" y="568" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">approve / reject</text>
+<rect x="290" y="430" width="230" height="150" rx="16" fill="#111c30" stroke="#8fb3e8" stroke-width="2"/>
+<text x="405.0" y="472" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#8fb3e8">9 · RESULT</text>
+<text x="405.0" y="508" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">DiagnosisResult</text>
+<text x="405.0" y="538" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">trace · patch</text>
+<text x="405.0" y="568" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">validation · status</text>
+<rect x="40" y="430" width="210" height="150" rx="16" fill="#111c30" stroke="#ffd479" stroke-width="2"/>
+<text x="145.0" y="472" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="bold" fill="#ffd479">10 · CONSUMERS</text>
+<text x="145.0" y="508" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">on-call engineer</text>
+<text x="145.0" y="538" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">incident report</text>
+<text x="145.0" y="568" text-anchor="middle" font-family="monospace" font-size="18" fill="#c9d8f2">API / UI / CLI</text>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8fb3e8"/></marker></defs>
+<line x1="250" y1="225" x2="285" y2="225" stroke="#8fb3e8" stroke-width="3" marker-end="url(#a)"/>
+<line x1="520" y1="225" x2="555" y2="225" stroke="#8fb3e8" stroke-width="3" marker-end="url(#a)"/>
+<line x1="790" y1="225" x2="825" y2="225" stroke="#8fb3e8" stroke-width="3" marker-end="url(#a)"/>
+<line x1="1090" y1="225" x2="1125" y2="225" stroke="#8fb3e8" stroke-width="3" marker-end="url(#a)"/>
+<line x1="1245" y1="300" x2="1245" y2="425" stroke="#8fb3e8" stroke-width="3" marker-end="url(#a)"/>
+<line x1="1130" y1="505" x2="1095" y2="505" stroke="#8fb3e8" stroke-width="3" marker-end="url(#a)"/>
+<line x1="830" y1="505" x2="795" y2="505" stroke="#8fb3e8" stroke-width="3" marker-end="url(#a)"/>
+<line x1="560" y1="505" x2="525" y2="505" stroke="#8fb3e8" stroke-width="3" marker-end="url(#a)"/>
+<line x1="290" y1="505" x2="255" y2="505" stroke="#8fb3e8" stroke-width="3" marker-end="url(#a)"/>
+<path d="M1245 150 C1245 115, 960 115, 960 145" fill="none" stroke="#ffd479" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#a)"/>
+<text x="1100" y="108" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#ffd479">confidence &lt; 0.6 → broaden search (max 2 loops)</text>
+<rect x="290" y="650" width="330" height="110" rx="14" fill="#0f1a2c" stroke="#24365a"/>
+<text x="455.0" y="688" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#8fb3e8">DATA &amp; KNOWLEDGE</text>
+<text x="455.0" y="718" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#7d90b5">runbooks → chunks → embeddings</text>
+<text x="455.0" y="742" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#7d90b5">→ vector store (pgvector / in-memory)</text>
+<rect x="660" y="650" width="330" height="110" rx="14" fill="#0f1a2c" stroke="#24365a"/>
+<text x="825.0" y="688" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#8fb3e8">STATE &amp; OBSERVABILITY</text>
+<text x="825.0" y="718" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#7d90b5">LangGraph checkpointer (thread) ·</text>
+<text x="825.0" y="742" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#7d90b5">agent trace · OpenTelemetry</text>
+<rect x="1030" y="650" width="330" height="110" rx="14" fill="#0f1a2c" stroke="#24365a"/>
+<text x="1195.0" y="688" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#8fb3e8">QUALITY LOOP</text>
+<text x="1195.0" y="718" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#7d90b5">evals: clean + hard sets →</text>
+<text x="1195.0" y="742" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#7d90b5">CI quality gates → regression blocked</text>
+<text x="700" y="800" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#7d90b5">Nothing auto-applies: guardrails → sandbox validation → human approval, in that order.</text>
+</svg>
