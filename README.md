@@ -123,6 +123,15 @@ pytest -q                                # 20 tests
 Azure OpenAI (optional): `pip install -e ".[llm]"`, set the values from
 `.env.example`, then `dataops-copilot demo --graph --provider azure_openai`.
 
+
+**Docker:**
+
+```bash
+docker build -t agentic-dataops-copilot .
+docker run -p 8000:8000 agentic-dataops-copilot        # FastAPI on :8000
+docker run --rm agentic-dataops-copilot dataops-copilot demo --graph --approve
+```
+
 ## Key design decisions
 
 - **Contracts first.** Every agent input/output is a Pydantic model.
