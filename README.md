@@ -1,63 +1,68 @@
 # Agentic DataOps Copilot
 
-A multi-agent system that diagnoses failed data pipelines, proposes a
-validated SQL/PySpark fix with cited evidence, and waits for **human
-approval** before applying anything.
+**A multi-agent AI system that diagnoses failed data pipelines, proposes a
+validated SQL fix with cited evidence, and waits for human approval before
+applying anything.**
 
-Built to combine production data engineering experience with agentic AI:
-agent orchestration, tool calling, RAG grounding, structured outputs,
-evals, guardrails, and observability.
+[![CI](https://github.com/parashuram-ai-data/agentic-dataops-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/parashuram-ai-data/agentic-dataops-copilot/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![LangGraph](https://img.shields.io/badge/LangGraph-multi--agent-purple)
+![FastAPI](https://img.shields.io/badge/FastAPI-service-teal)
+![Evals](https://img.shields.io/badge/evals-CI%20quality%20gates-green)
 
-## Status
+> **For recruiters — 30-second summary:** I am a Senior Azure Data Engineer
+> (Databricks, PySpark, ADF) moving into Generative / Agentic AI. This
+> project is where those two worlds meet: five cooperating agents built on
+> LangGraph, typed tool calling, runbook RAG with citations, SQL
+> guardrails, sandbox validation, a human-in-the-loop approval interrupt,
+> and an eval suite with CI quality gates. It runs fully offline at zero
+> LLM cost, diagnoses 50/50 clean synthetic incidents correctly and 76%
+> of deliberately ambiguous ones, in ~45 ms each — measured, reproducible,
+> and honest about its limits. Azure OpenAI is integrated behind the same
+> interface and must beat that baseline to justify its cost.
 
-**Phase 4 (current):** full eval suite with quality gates in CI, a harder
-ambiguous incident set (secondary-defect bleed, diluted signals, generic
-logs), OpenTelemetry observability, architecture doc and demo script.
+## The problem
 
-Phase 3 delivered: Fix Generator proposing read-only SQL patches,
-SQL guardrails blocking destructive statements, a Validator executing the
-patch in a DuckDB sandbox with data-quality checks, a real LangGraph
-human-approval interrupt (run pauses, human approves/rejects, same thread
-resumes), a FastAPI service, and a Streamlit UI with live agent timeline.
+When a production data pipeline fails at 3 a.m. — schema drift, a null
+spike, duplicate keys, a date-format change, late-arriving data — an
+engineer manually reads logs, diffs schemas, checks data-quality metrics,
+searches runbooks, writes a fix, and hopes it works. This copilot
+automates the investigation and the fix proposal, but **never the
+decision**: a human approves or rejects every patch.
 
-Phase 2 delivered the LangGraph state machine, Investigator agent calling
-typed tools (logs / schema diff / data-quality / runbook RAG), runbook
-retrieval with citations, retries with backoff, a confidence loop, and a
-provider-agnostic LLM layer (deterministic offline baseline; Azure OpenAI
-structured outputs when configured).
+## What it does
 
-Phase 1 delivered the scaffold: Pydantic agent contracts, a 50-incident
-synthetic labelled dataset (5 failure classes), deterministic Triage +
-Root-Cause agents, CLI, baseline eval, tests, CI.
-
-Everything runs **fully offline** by default — no API keys. The
-deterministic provider is the measured baseline the LLM provider must beat.
+1. **Triage** classifies the failure type and severity.
+2. **Investigator** calls typed tools (pipeline logs, schema diff,
+   data-quality metrics) and retrieves runbook chunks via RAG — every
+   tool call recorded, every claim citable.
+3. **Root-cause** agent produces an evidence-cited report. Low confidence
+   loops back for a broader investigation (max 2 rounds).
+4. **Fix generator** proposes a read-only SQL patch.
+5. **Guardrails + validator** block destructive SQL, then execute the
+   patch in a DuckDB sandbox seeded with the defect and run data-quality
+   checks (contract columns, nulls, key uniqueness).
+6. **Human approval** — the workflow genuinely pauses (LangGraph
+   interrupt + checkpointer) until a person approves or rejects.
 
 ## Demo
 
 ![Demo](docs/assets/demo.svg)
 
-Full captured output, API flow and UI instructions: [docs/demo.md](docs/demo.md).
+Real captured output — full agent flow, API approve flow, Streamlit UI
+steps, eval report: [docs/demo.md](docs/demo.md).
 
-## Complete Architecture
+## Complete architecture
 
 ![Complete architecture](docs/assets/complete-architecture-v2.svg)
 
-End to end: pipeline failure → triage → investigator (typed tools +
-runbook RAG) → root-cause → fix generator → SQL guardrails → DuckDB
-sandbox validation → human-approval interrupt → incident report.
-Full data flow, sequence diagram, state machine, contracts, safety
-gates, eval loop and production deployment view:
+End-to-end data flow, sequence diagram, agent state machine, data
+contracts, tools & RAG, LLM layer, three safety gates, entry points,
+observability, eval loop, production deployment view and failure modes:
 [docs/complete-architecture.md](docs/complete-architecture.md).
 Layering view: [docs/clean-architecture.md](docs/clean-architecture.md).
 
-## Measured Results — What We Achieved
-
-A complete multi-agent diagnosis system that runs **fully offline at zero
-LLM cost**, gets every clean incident right, retrieves the right runbook
-every time, generates SQL fixes that pass sandbox validation, and pauses
-for human approval — in ~45 ms per incident. On deliberately ambiguous
-incidents it still gets 76% right and names its misses.
+## Measured results — what was achieved
 
 | Set | n | Classification | Fix match | Runbook top-1 | Patch validation | p50 latency |
 |---|---|---|---|---|---|---|
@@ -65,24 +70,41 @@ incidents it still gets 76% right and names its misses.
 | Harder ambiguous | 25 | **76%** (19/25) | **76%** | **80%** | **88%** | ~48 ms |
 
 **How to read this:** the clean set (10 incidents per failure class, clear
-signals) proves the pipeline works end to end — it is a sanity baseline,
-not a production claim. The harder set dilutes the primary signal, bleeds
-in a secondary defect's metrics, and removes class keywords from logs;
-76% there is the honest number, and three misses are `unknown` at zero
+signals) proves the pipeline works end to end — a sanity baseline, not a
+production claim. The harder set dilutes the primary signal, bleeds in a
+secondary defect's metrics, and removes class keywords from logs; 76%
+there is the honest number, and three misses are `unknown` at zero
 confidence — the system declines to guess rather than misdiagnosing.
-Patch validation means the generated SQL actually executed in a DuckDB
-sandbox seeded with the defect and passed guardrail, contract, null and
-uniqueness checks. Quality gates on both sets run in CI, so a regression
-fails the build. An LLM provider must beat this deterministic baseline on
-the same suite to justify its cost.
-
-Full explanation — metric definitions, achievements, limitations and
-reproduction steps: [docs/results.md](docs/results.md).
+Patch validation means the generated SQL actually executed in a sandbox
+seeded with the defect and passed guardrail, contract, null and
+uniqueness checks. Quality gates run in CI, so a regression fails the
+build. Full explanation, metric definitions, limitations and reproduction
+steps: [docs/results.md](docs/results.md).
 Reproduce: `python -m evals.run_evals`.
 
-**Roadmap**
-- Next: real ADF/Databricks tool handlers, Azure OpenAI eval comparison,
-  persistent checkpointer, hosted demo.
+## Skills this project demonstrates
+
+| Area | Evidence in this repo |
+|---|---|
+| Agent orchestration | LangGraph state machine, confidence loop, human-approval interrupt with pause/resume (`app/graph.py`) |
+| Tool calling | Typed, MCP-compatible tool registry with Pydantic-validated arguments (`app/tools/registry.py`) |
+| RAG | Runbook chunking, stable citation ids, cosine retrieval; Azure OpenAI embeddings + pgvector behind the same interface (`app/rag.py`) |
+| Structured outputs | Pydantic contracts for every agent; Azure OpenAI provider must return schema-valid reports (`app/schemas.py`, `app/llm.py`) |
+| Guardrails & safety | Destructive-SQL blocking, sandbox validation, mandatory human approval (`app/guardrails.py`, `app/agents/validator.py`) |
+| Evals | Labelled datasets, accuracy/retrieval/validation/latency metrics, CI quality gates (`evals/run_evals.py`) |
+| APIs & UI | FastAPI service (diagnose/approve/tools/search), Streamlit UI with agent timeline (`app/api.py`, `ui/`) |
+| Engineering practice | 20 tests, ruff, GitHub Actions CI, retries with backoff, optional OpenTelemetry tracing |
+| Data engineering | Failure classes and fixes drawn from real Azure Databricks / ADF / PySpark pipeline work; synthetic data only |
+
+## Tech stack
+
+Python 3.11+ · LangGraph · Pydantic · FastAPI · DuckDB · Streamlit ·
+Azure OpenAI (optional) · pgvector (optional) · OpenTelemetry (optional) ·
+pytest · ruff · GitHub Actions
+
+Everything runs **fully offline by default** — no API keys, $0 per
+incident. The deterministic provider is the measured baseline; the LLM
+provider must beat it on the same eval suite to justify its cost.
 
 ## Quickstart
 
@@ -92,85 +114,76 @@ pip install -e ".[dev]"
 
 dataops-copilot demo --graph --approve   # full flow incl. validated patch
 dataops-copilot demo --graph             # pauses at human approval
+python -m evals.run_evals                # measured results + quality gates
 uvicorn app.api:app --reload             # FastAPI: /diagnose, /approve/{id}
 streamlit run ui/streamlit_app.py        # UI (pip install -e ".[ui]")
-dataops-copilot demo              # Phase 1 linear pipeline
-dataops-copilot search-runbooks "schema drift column renamed"
-dataops-copilot tools             # MCP-compatible tool descriptors
-dataops-copilot eval-baseline     # triage accuracy on 50 labelled incidents
-pytest                            # test suite
+pytest -q                                # 20 tests
 ```
 
-Azure OpenAI (optional): `pip install -e ".[llm]"`, copy `.env.example`
-values into your environment, then
-`dataops-copilot demo --graph --provider azure_openai`.
+Azure OpenAI (optional): `pip install -e ".[llm]"`, set the values from
+`.env.example`, then `dataops-copilot demo --graph --provider azure_openai`.
 
-## How it works
+## Key design decisions
 
-```
-triage ──> investigator ──> root_cause ──> [confidence >= 0.6?]
-              ^   tools +        |                    | yes
-              |   runbook RAG    +---- broaden        v
-              +------------------  (max 2)   fix_generator ──> validator
-                                                              │
-                                                    approval (interrupt)
-```
-
-- **Contracts first:** every agent input/output is a Pydantic model in
-  `app/schemas.py`. Agents only see `IncidentInput`; ground-truth labels
-  live on `LabelledIncident` and are visible only to the eval harness, so
-  agents cannot cheat.
-- **Typed tools:** the Investigator calls `get_pipeline_logs`,
-  `get_schema_diff`, `check_data_quality`, and `search_runbooks` through a
-  registry whose descriptors are MCP-compatible (name, description, JSON
-  input schema from Pydantic). Arguments are validated before execution;
-  every call is recorded in the evidence bundle.
-- **RAG with citations:** runbooks are chunked with stable citation ids
-  (`runbook:schema_drift#0`), embedded, and retrieved by cosine similarity.
-  Offline default is a deterministic hashing embedder + in-memory store;
-  Azure OpenAI embeddings and a pgvector store sit behind the same
-  interfaces for production.
-- **Provider-agnostic LLM layer:** agents depend on a protocol, not a
-  vendor SDK. The Azure OpenAI provider uses structured outputs so the
-  model must return data matching the `RootCauseReport` contract, with
-  guardrails against invented fix classes or dropped evidence.
-- **Evidence-cited:** every root-cause report cites log lines, schema
-  diffs, metrics, and runbook chunks.
-- **Synthetic data only:** 50 generated incidents (schema drift, null
-  spike, duplicate keys, type/format change, late data). No employer or
-  production data.
+- **Contracts first.** Every agent input/output is a Pydantic model.
+  Agents see only `IncidentInput`; ground-truth labels live on
+  `LabelledIncident`, visible only to the eval harness — agents cannot
+  read the answer, so accuracy cannot leak.
+- **Deterministic baseline before LLM.** If a $0 rule-based provider
+  already scores 76% on ambiguous incidents, an LLM has to *earn* its
+  cost and latency on the same suite. This is how production AI should
+  be justified.
+- **Safety in layers.** Guardrails reject destructive SQL → sandbox
+  proves the patch on defect-seeded data → human approves. No single
+  layer is trusted alone, and nothing auto-applies.
+- **Evidence or it didn't happen.** Root-cause reports cite log lines,
+  schema diffs, metrics and runbook chunks (`runbook:schema_drift#0`);
+  every tool call is recorded in the evidence bundle.
+- **Provider-agnostic.** Agents depend on an `LLMProvider` protocol, not
+  a vendor SDK; embedders and vector stores sit behind interfaces with
+  offline defaults and production adapters (Azure OpenAI, pgvector).
 
 ## Project structure
 
 ```
 app/
-  schemas.py        # Pydantic contracts
-  incidents.py      # synthetic labelled incident generator
-  agents/
-    triage.py       # classification + severity (deterministic baseline)
-    investigator.py # tool calls + runbook RAG -> evidence bundle
-    root_cause.py   # evidence-cited root-cause report
-    fix_generator.py# read-only SQL patch proposal
-    validator.py    # DuckDB sandbox execution + DQ checks
-  guardrails.py     # destructive-SQL blocking
-  api.py            # FastAPI service (diagnose / approve / tools / search)
-  tools/registry.py # typed tools, MCP-compatible descriptors
-  rag.py            # chunking, embedders, vector stores (memory / pgvector)
-  llm.py            # provider protocol, deterministic + Azure OpenAI
-  graph.py          # LangGraph workflow with confidence loop
-  pipeline.py       # Phase 1 linear runner
-  retry.py          # exponential-backoff retries
-  cli.py            # demo / search-runbooks / tools / eval-baseline
-data/runbooks/      # incident runbooks (RAG corpus)
-ui/streamlit_app.py # Streamlit UI with agent timeline + approval
-evals/              # eval harness (expanded in Phase 4)
-tests/
+  schemas.py         # Pydantic contracts
+  incidents.py       # 50 clean synthetic labelled incidents
+  incidents_hard.py  # 25 harder ambiguous incidents
+  agents/            # triage, investigator, root_cause, fix_generator, validator
+  guardrails.py      # destructive-SQL blocking
+  graph.py           # LangGraph workflow: confidence loop + approval interrupt
+  tools/registry.py  # typed tools, MCP-compatible descriptors
+  rag.py             # chunking, embedders, vector stores (memory / pgvector)
+  llm.py             # provider protocol: deterministic + Azure OpenAI
+  api.py             # FastAPI service
+  observability.py   # optional OpenTelemetry tracing
+  cli.py             # demo / search-runbooks / tools / eval-baseline
+data/runbooks/       # incident runbooks (RAG corpus)
+evals/run_evals.py   # eval suite with CI quality gates
+ui/streamlit_app.py  # Streamlit UI with agent timeline + approval
+docs/                # demo, complete architecture, results, demo script
+tests/               # 20 tests
 ```
 
-## Evals
+## Build history
 
-`dataops-copilot eval-baseline` reports triage accuracy per class on the
-labelled set. Only measured numbers are reported — see the eval output,
-not this README, for the current figure. Note the synthetic signals are
-clean by design; the harder ambiguous incident set arrives with the
-Phase 4 eval suite.
+Built in four phases, each published and verified: **Phase 1** scaffold
+(contracts, dataset, triage/root-cause, CLI, CI) → **Phase 2** LangGraph,
+tools, RAG, LLM layer → **Phase 3** fix generator, guardrails, sandbox
+validator, approval interrupt, FastAPI, Streamlit → **Phase 4** eval
+suite with quality gates, harder dataset, observability, architecture
+and results documentation.
+
+**Roadmap:** real ADF/Databricks tool handlers · Azure OpenAI eval
+comparison against the baseline · persistent checkpointer · hosted demo.
+
+## About the author
+
+**Parashuram G** — Senior Azure Data Engineer (Azure Databricks, PySpark,
+ADF) building toward Generative / Agentic AI engineering roles.
+Portfolio: [parashuram-ai-data.github.io](https://parashuram-ai-data.github.io/) ·
+LinkedIn: [linkedin.com/in/parashuram-g-30b465451](https://www.linkedin.com/in/parashuram-g-30b465451)
+
+*Synthetic data only — no employer or production data is used anywhere in
+this project.*
