@@ -95,6 +95,30 @@ class RootCauseReport(BaseModel):
     next_steps: list[str]
 
 
+class RunbookHit(BaseModel):
+    """One retrieved runbook chunk, with its citation id and score."""
+
+    citation_id: str  # e.g. "runbook:schema_drift#0"
+    source_file: str
+    text: str
+    score: float
+
+
+class ToolCallRecord(BaseModel):
+    tool_name: str
+    arguments: dict
+    ok: bool
+    detail: str = ""
+
+
+class EvidenceBundle(BaseModel):
+    """Everything the Investigator gathered via tools + RAG (Phase 2)."""
+
+    evidence: list[Evidence] = Field(default_factory=list)
+    runbook_hits: list[RunbookHit] = Field(default_factory=list)
+    tool_calls: list[ToolCallRecord] = Field(default_factory=list)
+
+
 class DiagnosisResult(BaseModel):
     incident_id: str
     classification: IncidentClassification
@@ -102,3 +126,6 @@ class DiagnosisResult(BaseModel):
     agent_trace: list[str]
     duration_ms: float = Field(ge=0.0)
     requires_human_approval: bool = True
+    evidence_bundle: EvidenceBundle | None = None
+    provider: str = "deterministic"
+    investigation_loops: int = 0
