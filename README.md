@@ -41,7 +41,7 @@ Full captured output, API flow and UI instructions: [docs/demo.md](docs/demo.md)
 
 ## Complete Architecture
 
-![Complete architecture](docs/assets/complete-architecture.svg)
+![Complete architecture](docs/assets/complete-architecture-v2.svg)
 
 End to end: pipeline failure → triage → investigator (typed tools +
 runbook RAG) → root-cause → fix generator → SQL guardrails → DuckDB
