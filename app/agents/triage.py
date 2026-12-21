@@ -67,7 +67,9 @@ class TriageAgent:
 
         added, removed, type_changed = schema_diff(incident)
         if added or removed:
-            scores[IncidentType.SCHEMA_DRIFT] += 3.0
+            # A schema diff is near-definitive evidence, so it outweighs
+            # metric bleed from a secondary defect.
+            scores[IncidentType.SCHEMA_DRIFT] += 5.0
             signals.append(f"schema diff added={sorted(added)} removed={sorted(removed)}")
         if type_changed:
             scores[IncidentType.TYPE_FORMAT_CHANGE] += 2.0
