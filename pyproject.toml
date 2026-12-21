@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-dataops-copilot"
-version = "0.3.0"
+version = "0.4.0"
 description = "Multi-agent copilot that diagnoses data pipeline incidents and proposes validated fixes with human approval."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -31,12 +31,17 @@ pgvector = [
 ui = [
     "streamlit>=1.35",
 ]
+observability = [
+    "opentelemetry-api>=1.25",
+    "opentelemetry-sdk>=1.25",
+    "opentelemetry-exporter-otlp-proto-http>=1.25",
+]
 
 [project.scripts]
 dataops-copilot = "app.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["app*"]
+include = ["app*", "evals*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

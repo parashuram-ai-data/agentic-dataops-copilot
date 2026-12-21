@@ -10,7 +10,11 @@ evals, guardrails, and observability.
 
 ## Status
 
-**Phase 3 (current):** Fix Generator proposing read-only SQL patches,
+**Phase 4 (current):** full eval suite with quality gates in CI, a harder
+ambiguous incident set (secondary-defect bleed, diluted signals, generic
+logs), OpenTelemetry observability, architecture doc and demo script.
+
+Phase 3 delivered: Fix Generator proposing read-only SQL patches,
 SQL guardrails blocking destructive statements, a Validator executing the
 patch in a DuckDB sandbox with data-quality checks, a real LangGraph
 human-approval interrupt (run pauses, human approves/rejects, same thread
@@ -29,10 +33,21 @@ Root-Cause agents, CLI, baseline eval, tests, CI.
 Everything runs **fully offline** by default — no API keys. The
 deterministic provider is the measured baseline the LLM provider must beat.
 
+**Measured results** (`python -m evals.run_evals`, deterministic provider)
+
+| Set | n | Classification | Fix match | Runbook top-1 | Patch validation | p50 latency |
+|---|---|---|---|---|---|---|
+| Clean synthetic | 50 | 100% | 100% | 100% | 100% | ~45 ms |
+| Harder ambiguous | 25 | 76% | 76% | 80% | 88% | ~48 ms |
+
+The clean set is separable by design — a sanity baseline, not a production
+claim. The harder set is the honest number: secondary defects and generic
+logs cause real misses, listed by the eval runner. Quality gates on both
+sets run in CI. An LLM provider must beat these numbers to justify its cost.
+
 **Roadmap**
-- Phase 4: full eval suite in CI (root-cause accuracy, fix validity,
-  citation grounding, guardrails, cost/latency), OpenTelemetry tracing,
-  architecture diagram and demo video.
+- Next: real ADF/Databricks tool handlers, Azure OpenAI eval comparison,
+  persistent checkpointer, hosted demo.
 
 ## Quickstart
 
