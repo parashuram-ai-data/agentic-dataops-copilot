@@ -10,12 +10,17 @@ evals, guardrails, and observability.
 
 ## Status
 
-**Phase 2 (current):** LangGraph state machine, Investigator agent calling
+**Phase 3 (current):** Fix Generator proposing read-only SQL patches,
+SQL guardrails blocking destructive statements, a Validator executing the
+patch in a DuckDB sandbox with data-quality checks, a real LangGraph
+human-approval interrupt (run pauses, human approves/rejects, same thread
+resumes), a FastAPI service, and a Streamlit UI with live agent timeline.
+
+Phase 2 delivered the LangGraph state machine, Investigator agent calling
 typed tools (logs / schema diff / data-quality / runbook RAG), runbook
-retrieval with citations, retries with backoff, a confidence loop that
-broadens the investigation when confidence is low, and a provider-agnostic
-LLM layer (deterministic offline baseline; Azure OpenAI structured outputs
-when configured).
+retrieval with citations, retries with backoff, a confidence loop, and a
+provider-agnostic LLM layer (deterministic offline baseline; Azure OpenAI
+structured outputs when configured).
 
 Phase 1 delivered the scaffold: Pydantic agent contracts, a 50-incident
 synthetic labelled dataset (5 failure classes), deterministic Triage +
@@ -25,8 +30,6 @@ Everything runs **fully offline** by default — no API keys. The
 deterministic provider is the measured baseline the LLM provider must beat.
 
 **Roadmap**
-- Phase 3: Fix Generator + sandbox Validator (DuckDB), human-approval
-  interrupt, FastAPI service, Streamlit UI with live agent timeline.
 - Phase 4: full eval suite in CI (root-cause accuracy, fix validity,
   citation grounding, guardrails, cost/latency), OpenTelemetry tracing,
   architecture diagram and demo video.
@@ -37,7 +40,10 @@ deterministic provider is the measured baseline the LLM provider must beat.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
-dataops-copilot demo --graph      # LangGraph + tools + runbook RAG
+dataops-copilot demo --graph --approve   # full flow incl. validated patch
+dataops-copilot demo --graph             # pauses at human approval
+uvicorn app.api:app --reload             # FastAPI: /diagnose, /approve/{id}
+streamlit run ui/streamlit_app.py        # UI (pip install -e ".[ui]")
 dataops-copilot demo              # Phase 1 linear pipeline
 dataops-copilot search-runbooks "schema drift column renamed"
 dataops-copilot tools             # MCP-compatible tool descriptors
@@ -52,10 +58,12 @@ values into your environment, then
 ## How it works
 
 ```
-triage ──> investigator ──> root_cause ──> [confidence >= 0.6?] ──> result
-              ^   tools +        |                    |
-              |   runbook RAG    +---- broaden -------+
-              +------------------  (max 2 loops)
+triage ──> investigator ──> root_cause ──> [confidence >= 0.6?]
+              ^   tools +        |                    | yes
+              |   runbook RAG    +---- broaden        v
+              +------------------  (max 2)   fix_generator ──> validator
+                                                              │
+                                                    approval (interrupt)
 ```
 
 - **Contracts first:** every agent input/output is a Pydantic model in
@@ -92,6 +100,10 @@ app/
     triage.py       # classification + severity (deterministic baseline)
     investigator.py # tool calls + runbook RAG -> evidence bundle
     root_cause.py   # evidence-cited root-cause report
+    fix_generator.py# read-only SQL patch proposal
+    validator.py    # DuckDB sandbox execution + DQ checks
+  guardrails.py     # destructive-SQL blocking
+  api.py            # FastAPI service (diagnose / approve / tools / search)
   tools/registry.py # typed tools, MCP-compatible descriptors
   rag.py            # chunking, embedders, vector stores (memory / pgvector)
   llm.py            # provider protocol, deterministic + Azure OpenAI
@@ -100,6 +112,7 @@ app/
   retry.py          # exponential-backoff retries
   cli.py            # demo / search-runbooks / tools / eval-baseline
 data/runbooks/      # incident runbooks (RAG corpus)
+ui/streamlit_app.py # Streamlit UI with agent timeline + approval
 evals/              # eval harness (expanded in Phase 4)
 tests/
 ```
