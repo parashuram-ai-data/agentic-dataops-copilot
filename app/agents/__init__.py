@@ -1,6 +1,7 @@
-"""Agents: triage and root-cause (Phase 1); investigator, fix, validator, reporter (later phases)."""
+"""Agents: triage, investigator, root-cause (fix/validator/reporter in Phase 3)."""
 
+from app.agents.investigator import InvestigatorAgent
 from app.agents.root_cause import RootCauseAgent
 from app.agents.triage import TriageAgent
 
-__all__ = ["RootCauseAgent", "TriageAgent"]
+__all__ = ["InvestigatorAgent", "RootCauseAgent", "TriageAgent"]

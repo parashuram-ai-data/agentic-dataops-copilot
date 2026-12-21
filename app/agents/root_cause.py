@@ -12,6 +12,7 @@ from app.agents.triage import LOG_SIGNALS, schema_diff
 from app.incidents import FIX_CLASSES, ROOT_CAUSES
 from app.schemas import (
     Evidence,
+    EvidenceBundle,
     Hypothesis,
     IncidentClassification,
     IncidentInput,
@@ -55,10 +56,16 @@ class RootCauseAgent:
     name = "root_cause"
 
     def run(
-        self, incident: IncidentInput, classification: IncidentClassification
+        self,
+        incident: IncidentInput,
+        classification: IncidentClassification,
+        bundle: EvidenceBundle | None = None,
     ) -> RootCauseReport:
         kind = classification.incident_type
-        evidence = self._collect_evidence(incident, kind)
+        # Phase 2: prefer the Investigator's tool/RAG evidence bundle.
+        evidence = bundle.evidence if bundle and bundle.evidence else self._collect_evidence(
+            incident, kind
+        )
         hypotheses = [
             Hypothesis(
                 incident_type=kind,
