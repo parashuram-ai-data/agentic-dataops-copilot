@@ -1,6 +1,6 @@
 # Complete Architecture — How Everything Works
 
-![Complete architecture](assets/complete-architecture.svg)
+![Complete architecture](assets/complete-architecture-v2.svg)
 
 This document explains the whole system end to end: what triggers it,
 how data flows through every agent, what each component reads and
