@@ -1,0 +1,112 @@
+"""Command-line interface.
+
+Examples:
+    dataops-copilot demo                 # diagnose one incident end-to-end
+    dataops-copilot demo --json          # machine-readable result
+    dataops-copilot eval-baseline        # triage accuracy on 50 labelled incidents
+    dataops-copilot generate --out data/generated/incidents.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from app.incidents import generate_incidents
+from app.pipeline import DiagnosisPipeline
+from app.schemas import IncidentType
+
+
+def _demo(args: argparse.Namespace) -> int:
+    incidents = generate_incidents(seed=args.seed)
+    labelled = next(
+        (i for i in incidents if i.incident.incident_id == args.incident_id),
+        incidents[0],
+    )
+    result = DiagnosisPipeline().run(labelled.incident)
+
+    if args.json:
+        print(result.model_dump_json(indent=2))
+        return 0
+
+    inc = labelled.incident
+    print(f"Incident {inc.incident_id}: pipeline={inc.pipeline_name} table={inc.table_name}")
+    print("\nAgent trace:")
+    for step in result.agent_trace:
+        print(f"  - {step}")
+    print(f"\nClassification: {result.classification.incident_type.value} "
+          f"(severity={result.classification.severity.value}, "
+          f"confidence={result.classification.confidence:.2f})")
+    print(f"Root cause: {result.report.root_cause}")
+    print("\nEvidence:")
+    for ev in result.report.evidence:
+        print(f"  [{ev.source}] {ev.detail}")
+    print(f"\nRecommended fix class: {result.report.recommended_fix_class}")
+    print("Next steps:")
+    for step in result.report.next_steps:
+        print(f"  - {step}")
+    print(f"\nHuman approval required: {result.requires_human_approval} "
+          f"(diagnosed in {result.duration_ms} ms)")
+    return 0
+
+
+def _eval_baseline(args: argparse.Namespace) -> int:
+    incidents = generate_incidents(seed=args.seed)
+    pipeline = DiagnosisPipeline()
+    correct = 0
+    per_class: dict[IncidentType, list[int]] = {}
+    for labelled in incidents:
+        result = pipeline.run(labelled.incident)
+        ok = result.classification.incident_type is labelled.ground_truth_type
+        correct += int(ok)
+        bucket = per_class.setdefault(labelled.ground_truth_type, [0, 0])
+        bucket[0] += int(ok)
+        bucket[1] += 1
+
+    print(f"Baseline triage accuracy: {correct}/{len(incidents)} "
+          f"= {correct / len(incidents):.1%} (seed={args.seed})")
+    for kind in sorted(per_class, key=lambda k: k.value):
+        hits, total = per_class[kind]
+        print(f"  {kind.value:20s} {hits}/{total}")
+    print("\nNote: synthetic dataset; this is the deterministic baseline the "
+          "Phase 2 LLM agent must beat.")
+    return 0
+
+
+def _generate(args: argparse.Namespace) -> int:
+    incidents = generate_incidents(count_per_class=args.per_class, seed=args.seed)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    payload = [i.model_dump(mode="json") for i in incidents]
+    out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(f"Wrote {len(incidents)} labelled incidents to {out}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="dataops-copilot")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    demo = sub.add_parser("demo", help="Diagnose one incident end-to-end")
+    demo.add_argument("--incident-id", default=None)
+    demo.add_argument("--seed", type=int, default=42)
+    demo.add_argument("--json", action="store_true")
+    demo.set_defaults(func=_demo)
+
+    ev = sub.add_parser("eval-baseline", help="Measure baseline triage accuracy")
+    ev.add_argument("--seed", type=int, default=42)
+    ev.set_defaults(func=_eval_baseline)
+
+    gen = sub.add_parser("generate", help="Write the labelled incident dataset to JSON")
+    gen.add_argument("--per-class", type=int, default=10)
+    gen.add_argument("--seed", type=int, default=42)
+    gen.add_argument("--out", default="data/generated/incidents.json")
+    gen.set_defaults(func=_generate)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
