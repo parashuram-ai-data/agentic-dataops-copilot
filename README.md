@@ -39,6 +39,15 @@ deterministic provider is the measured baseline the LLM provider must beat.
 
 Full captured output, API flow and UI instructions: [docs/demo.md](docs/demo.md).
 
+## Clean Architecture
+
+![Clean architecture](docs/assets/clean-architecture.svg)
+
+Dependencies point inward: domain contracts → application (agents + graph)
+→ infrastructure adapters (LLM, RAG, tools, sandbox) → interface
+(FastAPI / CLI / Streamlit). Full layer-by-layer explanation:
+[docs/clean-architecture.md](docs/clean-architecture.md).
+
 **Measured results** (`python -m evals.run_evals`, deterministic provider)
 
 | Set | n | Classification | Fix match | Runbook top-1 | Patch validation | p50 latency |
