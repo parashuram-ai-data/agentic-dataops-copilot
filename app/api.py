@@ -19,7 +19,7 @@ from app.rag import default_runbook_store
 from app.schemas import DiagnosisResult, RunbookHit
 from app.tools.registry import build_default_registry
 
-app = FastAPI(title="Agentic DataOps Copilot", version="0.3.0")
+app = FastAPI(title="Agentic DataOps Copilot", version="0.4.0")
 
 
 class DiagnoseRequest(BaseModel):
@@ -39,7 +39,7 @@ class SearchRequest(BaseModel):
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "version": "0.3.0"}
+    return {"status": "ok", "version": "0.4.0"}
 
 
 @app.post("/diagnose", response_model=DiagnosisResult)
