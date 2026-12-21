@@ -20,3 +20,5 @@ jobs:
         run: pytest -q
       - name: Baseline eval
         run: dataops-copilot eval-baseline
+      - name: Full eval suite (quality gates)
+        run: python -m evals.run_evals
