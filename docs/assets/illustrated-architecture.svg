@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1150" viewBox="0 0 1800 1150" role="img">
+<title>Agentic DataOps Copilot illustrated architecture</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#060a11"/><stop offset="0.55" stop-color="#0a1424"/><stop offset="1" stop-color="#07111f"/></linearGradient><linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#f2b04e"/></linearGradient><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#f2b04e"/></marker></defs>
+<rect width="1800" height="1150" fill="url(#bg)"/>
+<circle cx="1640" cy="60" r="300" fill="#38bdf8" opacity="0.10"/>
+<circle cx="120" cy="1080" r="280" fill="#f2b04e" opacity="0.07"/>
+<rect x="56" y="42" width="92" height="92" rx="24" fill="#0d1b2e" stroke="#38bdf8" stroke-width="2"/>
+<text x="102" y="104" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="900" fill="#38bdf8" text-anchor="middle">PG</text>
+<text x="176" y="86" font-family="Inter, Arial, sans-serif" font-size="52" font-weight="900" fill="#ffffff" text-anchor="start">Agentic DataOps Copilot</text>
+<text x="178" y="126" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="500" fill="#a9bdd3" text-anchor="start">Multi-agent pipeline incident diagnosis · human approves every fix</text>
+<rect x="56" y="164" width="330" height="76" rx="18" fill="#0b1829" stroke="#29415f" stroke-width="1.5"/>
+<text x="80" y="214" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="900" fill="#38bdf8" text-anchor="start">5</text>
+<text x="172" y="212" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600" fill="#c7d6e8" text-anchor="start">LangGraph agents</text>
+<rect x="410" y="164" width="330" height="76" rx="18" fill="#0b1829" stroke="#29415f" stroke-width="1.5"/>
+<text x="434" y="214" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="900" fill="#38bdf8" text-anchor="start">50/50</text>
+<text x="552" y="212" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600" fill="#c7d6e8" text-anchor="start">clean incidents</text>
+<rect x="764" y="164" width="330" height="76" rx="18" fill="#0b1829" stroke="#29415f" stroke-width="1.5"/>
+<text x="788" y="214" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="900" fill="#38bdf8" text-anchor="start">76%</text>
+<text x="880" y="212" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600" fill="#c7d6e8" text-anchor="start">harder set</text>
+<rect x="1118" y="164" width="330" height="76" rx="18" fill="#0b1829" stroke="#29415f" stroke-width="1.5"/>
+<text x="1142" y="214" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="900" fill="#38bdf8" text-anchor="start">~45 ms</text>
+<text x="1280" y="212" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600" fill="#c7d6e8" text-anchor="start">per incident</text>
+<text x="56" y="292" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2b04e" text-anchor="start" letter-spacing="2">1 · INVESTIGATE — EVIDENCE BEFORE ANY FIX</text>
+<rect x="56" y="318" width="312" height="218" rx="22" fill="#0d1b2e" stroke="#38bdf8" stroke-width="2"/>
+<circle cx="106" cy="376" r="30" fill="#0d1b2e" stroke="#38bdf8" stroke-width="2"/><text x="106" y="385.0" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" fill="#38bdf8" text-anchor="middle">!</text>
+<text x="148" y="368" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff" text-anchor="start">Pipeline</text>
+<text x="148" y="400" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff" text-anchor="start">failure</text>
+<text x="84" y="460" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">schema drift · null spike</text>
+<text x="84" y="496" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">duplicates · late data</text>
+<line x1="372" y1="427" x2="394" y2="427" stroke="#f2b04e" stroke-width="4" marker-end="url(#arrow)"/>
+<rect x="398" y="318" width="312" height="218" rx="22" fill="#0d1b2e" stroke="#2b4565" stroke-width="2"/>
+<circle cx="448" cy="376" r="30" fill="#0d1b2e" stroke="#38bdf8" stroke-width="2"/><text x="448" y="385.0" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" fill="#38bdf8" text-anchor="middle">T</text>
+<text x="490" y="386" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff" text-anchor="start">Triage</text>
+<text x="426" y="460" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">classify failure type</text>
+<text x="426" y="496" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">assign severity</text>
+<line x1="714" y1="427" x2="736" y2="427" stroke="#f2b04e" stroke-width="4" marker-end="url(#arrow)"/>
+<rect x="740" y="318" width="312" height="218" rx="22" fill="#0d1b2e" stroke="#2b4565" stroke-width="2"/>
+<circle cx="790" cy="376" r="30" fill="#0d1b2e" stroke="#38bdf8" stroke-width="2"/><text x="790" y="385.0" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" fill="#38bdf8" text-anchor="middle">M</text>
+<text x="832" y="386" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff" text-anchor="start">Investigator</text>
+<text x="768" y="460" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">typed MCP tools</text>
+<text x="768" y="496" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">runbook RAG + citations</text>
+<line x1="1056" y1="427" x2="1078" y2="427" stroke="#f2b04e" stroke-width="4" marker-end="url(#arrow)"/>
+<rect x="1082" y="318" width="312" height="218" rx="22" fill="#0d1b2e" stroke="#2b4565" stroke-width="2"/>
+<circle cx="1132" cy="376" r="30" fill="#0d1b2e" stroke="#38bdf8" stroke-width="2"/><text x="1132" y="385.0" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" fill="#38bdf8" text-anchor="middle">R</text>
+<text x="1174" y="386" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff" text-anchor="start">Root cause</text>
+<text x="1110" y="460" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">evidence-cited report</text>
+<text x="1110" y="496" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">confidence loop</text>
+<line x1="1398" y1="427" x2="1420" y2="427" stroke="#f2b04e" stroke-width="4" marker-end="url(#arrow)"/>
+<rect x="1424" y="318" width="312" height="218" rx="22" fill="#0d1b2e" stroke="#38bdf8" stroke-width="2"/>
+<circle cx="1474" cy="376" r="30" fill="#0d1b2e" stroke="#38bdf8" stroke-width="2"/><text x="1474" y="385.0" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" fill="#38bdf8" text-anchor="middle">F</text>
+<text x="1516" y="386" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff" text-anchor="start">Fix generator</text>
+<text x="1452" y="460" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">read-only SQL patch</text>
+<text x="1452" y="496" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#b8c9dc" text-anchor="start">structured output</text>
+<line x1="900" y1="536" x2="900" y2="572" stroke="#f2b04e" stroke-width="4" marker-end="url(#arrow)"/>
+<rect x="430" y="572" width="940" height="92" rx="46" fill="#171408" stroke="#f2b04e" stroke-width="2.5"/>
+<circle cx="505" cy="618" r="15" fill="#22c55e"/>
+<circle cx="547" cy="618" r="15" fill="#f59e0b"/>
+<circle cx="589" cy="618" r="15" fill="#ef4444"/>
+<text x="650" y="612" font-family="Inter, Arial, sans-serif" font-size="31" font-weight="900" fill="#ffffff" text-anchor="start">Safety gate</text>
+<text x="650" y="646" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="500" fill="#d8c9a8" text-anchor="start">destructive-SQL guardrails + DuckDB sandbox validation</text>
+<rect x="56" y="742" width="544" height="168" rx="22" fill="#0b1829" stroke="#22c55e" stroke-width="2"/>
+<circle cx="114" cy="800" r="30" fill="#0d1b2e" stroke="#22c55e" stroke-width="2"/><text x="114" y="809.0" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" fill="#22c55e" text-anchor="middle">OK</text>
+<text x="164" y="810" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="850" fill="#ffffff" text-anchor="start">Validated fix</text>
+<text x="84" y="864" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="500" fill="#b8c9dc" text-anchor="start">contract, null and key checks pass in</text>
+<text x="84" y="896" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="500" fill="#b8c9dc" text-anchor="start">sandbox</text>
+<path d="M900 664 C900 694, 328 708, 328 736" fill="none" stroke="#22c55e" stroke-width="3" marker-end="url(#arrow)" opacity="0.85"/>
+<rect x="628" y="742" width="544" height="168" rx="22" fill="#0b1829" stroke="#f59e0b" stroke-width="2"/>
+<circle cx="686" cy="800" r="30" fill="#0d1b2e" stroke="#f59e0b" stroke-width="2"/><text x="686" y="809.0" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" fill="#f59e0b" text-anchor="middle">H</text>
+<text x="736" y="810" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="850" fill="#ffffff" text-anchor="start">Human approval</text>
+<text x="656" y="864" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="500" fill="#b8c9dc" text-anchor="start">LangGraph interrupt pauses for approve /</text>
+<text x="656" y="896" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="500" fill="#b8c9dc" text-anchor="start">reject</text>
+<path d="M900 664 C900 694, 900 708, 900 736" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)" opacity="0.85"/>
+<rect x="1200" y="742" width="544" height="168" rx="22" fill="#0b1829" stroke="#fb7185" stroke-width="2"/>
+<circle cx="1258" cy="800" r="30" fill="#0d1b2e" stroke="#fb7185" stroke-width="2"/><text x="1258" y="809.0" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800" fill="#fb7185" text-anchor="middle">?</text>
+<text x="1308" y="810" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="850" fill="#ffffff" text-anchor="start">Declines to guess</text>
+<text x="1228" y="864" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="500" fill="#b8c9dc" text-anchor="start">low confidence loops back or returns</text>
+<text x="1228" y="896" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="500" fill="#b8c9dc" text-anchor="start">unknown</text>
+<path d="M900 664 C900 694, 1472 708, 1472 736" fill="none" stroke="#fb7185" stroke-width="3" marker-end="url(#arrow)" opacity="0.85"/>
+<rect x="48" y="694" width="760" height="34" fill="#081423" opacity="0.92"/>
+<text x="56" y="716" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2b04e" text-anchor="start" letter-spacing="2">2 · DECIDE — NO PATCH APPLIES ITSELF</text>
+<text x="56" y="962" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2b04e" text-anchor="start" letter-spacing="2">3 · FOUNDATION — WHAT MAKES IT TRUSTWORTHY</text>
+<rect x="56" y="986" width="544" height="104" rx="18" fill="#081423" stroke="#2b4565" stroke-width="1.5"/>
+<text x="82" y="1026" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="850" fill="#38bdf8" text-anchor="start">Tools &amp; RAG</text>
+<text x="82" y="1062" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="500" fill="#a9bdd3" text-anchor="start">typed MCP-compatible tools · cited runbooks</text>
+<rect x="628" y="986" width="544" height="104" rx="18" fill="#081423" stroke="#2b4565" stroke-width="1.5"/>
+<text x="654" y="1026" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="850" fill="#38bdf8" text-anchor="start">Guardrails</text>
+<text x="654" y="1062" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="500" fill="#a9bdd3" text-anchor="start">read-only SQL · sandbox · human interrupt</text>
+<rect x="1200" y="986" width="544" height="104" rx="18" fill="#081423" stroke="#2b4565" stroke-width="1.5"/>
+<text x="1226" y="1026" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="850" fill="#38bdf8" text-anchor="start">Evals + CI</text>
+<text x="1226" y="1062" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="500" fill="#a9bdd3" text-anchor="start">50 clean + 25 harder incidents · quality gates</text>
+<text x="56" y="1132" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="500" fill="#7f96ad" text-anchor="start">Synthetic labelled incidents · measured evals · Azure OpenAI optional behind the same interface</text>
+<text x="1744" y="1132" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="700" fill="#f2b04e" text-anchor="end">Illustrated architecture</text>
+</svg>

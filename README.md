@@ -52,9 +52,9 @@ decision**: a human approves or rejects every patch.
 Real captured output — full agent flow, API approve flow, Streamlit UI
 steps, eval report: [docs/demo.md](docs/demo.md).
 
-## Complete architecture
+## Illustrated architecture
 
-![Complete architecture](docs/assets/complete-architecture-v2.svg)
+![Agentic DataOps Copilot illustrated architecture](docs/assets/illustrated-architecture.svg)
 
 End-to-end data flow, sequence diagram, agent state machine, data
 contracts, tools & RAG, LLM layer, three safety gates, entry points,
