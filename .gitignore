@@ -8,3 +8,4 @@ data/generated/
 *.egg-info/
 dist/
 build/
+data/audit/

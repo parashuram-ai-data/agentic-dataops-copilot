@@ -45,6 +45,32 @@ decision**: a human approves or rejects every patch.
 6. **Human approval** — the workflow genuinely pauses (LangGraph
    interrupt + checkpointer) until a person approves or rejects.
 
+## Customer deployment edition (FDE Phase A)
+
+The same graph, wrapped in the shell a Forward Deployed Engineer installs
+into a customer environment — scoped in a
+[discovery brief](docs/discovery-brief.md) written before code:
+
+- **Per-customer config, not code forks** — users, roles, pipelines in
+  scope, allowlisted actions, ROI assumptions and success targets in
+  `config/reference-customer.json` (a simulated reference customer,
+  honestly labelled; no real client is claimed).
+- **RBAC** — viewer (VP: scenarios + ROI), approver (on-call engineer:
+  run replay, approve/reject), admin (platform lead: audit + config).
+  Roles are derived from config, never from the request.
+- **Replay mode** — five recorded customer scenarios (starting with the
+  nightly sales pipeline failing after an upstream column rename) run
+  through the real approval interrupt with no cloud keys.
+- **Append-only audit trail** — every agent and human action hash-chained;
+  editing history breaks the chain and is detected.
+- **Executive ROI dashboard** — acceptance rate, measured diagnosis time,
+  $0 LLM cost on the deterministic provider, and estimated triage/cost
+  savings with the assumptions printed beside them (42 min/incident,
+  14 h/month, $840/month estimated — labelled as estimates, not revenue).
+
+Try it: `dataops-copilot customer-demo` ·
+Details: [docs/customer-deployment.md](docs/customer-deployment.md).
+
 ## Demo
 
 ![Demo](docs/assets/demo.svg)
@@ -93,7 +119,8 @@ Reproduce: `python -m evals.run_evals`.
 | Guardrails & safety | Destructive-SQL blocking, sandbox validation, mandatory human approval (`app/guardrails.py`, `app/agents/validator.py`) |
 | Evals | Labelled datasets, accuracy/retrieval/validation/latency metrics, CI quality gates (`evals/run_evals.py`) |
 | APIs & UI | FastAPI service (diagnose/approve/tools/search), Streamlit UI with agent timeline (`app/api.py`, `ui/`) |
-| Engineering practice | 20 tests, ruff, GitHub Actions CI, retries with backoff, optional OpenTelemetry tracing |
+| Forward deployed delivery | Discovery brief, per-customer config, RBAC, replay scenarios, hash-chained audit log, ROI dashboard with printed assumptions (`app/customer/`, `docs/discovery-brief.md`) |
+| Engineering practice | 26 tests, ruff, GitHub Actions CI, retries with backoff, optional OpenTelemetry tracing |
 | Data engineering | Failure classes and fixes drawn from real Azure Databricks / ADF / PySpark pipeline work; synthetic data only |
 
 ## Tech stack
@@ -114,15 +141,15 @@ pip install -e ".[dev]"
 
 dataops-copilot demo --graph --approve   # full flow incl. validated patch
 dataops-copilot demo --graph             # pauses at human approval
+dataops-copilot customer-demo            # FDE Phase A: replay + RBAC + audit + ROI
 python -m evals.run_evals                # measured results + quality gates
-uvicorn app.api:app --reload             # FastAPI: /diagnose, /approve/{id}
+uvicorn app.api:app --reload             # FastAPI: /diagnose, /customer/*
 streamlit run ui/streamlit_app.py        # UI (pip install -e ".[ui]")
-pytest -q                                # 20 tests
+pytest -q                                # 26 tests
 ```
 
 Azure OpenAI (optional): `pip install -e ".[llm]"`, set the values from
 `.env.example`, then `dataops-copilot demo --graph --provider azure_openai`.
-
 
 **Docker:**
 
@@ -165,14 +192,16 @@ app/
   tools/registry.py  # typed tools, MCP-compatible descriptors
   rag.py             # chunking, embedders, vector stores (memory / pgvector)
   llm.py             # provider protocol: deterministic + Azure OpenAI
-  api.py             # FastAPI service
+  api.py             # FastAPI service (core + /customer/*)
+  customer/          # FDE Phase A: config, RBAC, audit, replay, ROI service
   observability.py   # optional OpenTelemetry tracing
-  cli.py             # demo / search-runbooks / tools / eval-baseline
+  cli.py             # demo / customer-demo / search-runbooks / tools / eval-baseline
+config/              # per-customer deployment config (reference customer)
 data/runbooks/       # incident runbooks (RAG corpus)
 evals/run_evals.py   # eval suite with CI quality gates
-ui/streamlit_app.py  # Streamlit UI with agent timeline + approval
-docs/                # demo, complete architecture, results, demo script
-tests/               # 20 tests
+ui/streamlit_app.py  # Streamlit UI with agent timeline + approval + ROI
+docs/                # discovery brief, customer deployment, architecture, results
+tests/               # 26 tests
 ```
 
 ## Build history
@@ -182,10 +211,14 @@ Built in four phases, each published and verified: **Phase 1** scaffold
 tools, RAG, LLM layer → **Phase 3** fix generator, guardrails, sandbox
 validator, approval interrupt, FastAPI, Streamlit → **Phase 4** eval
 suite with quality gates, harder dataset, observability, architecture
-and results documentation.
+and results documentation. **FDE Phase A** then added the customer
+deployment shell: discovery brief, per-customer config, RBAC, replay
+scenarios, hash-chained audit log and executive ROI dashboard.
 
-**Roadmap:** real ADF/Databricks tool handlers · Azure OpenAI eval
-comparison against the baseline · persistent checkpointer · hosted demo.
+**Roadmap:** FDE Phase B real integrations (ADF/Databricks, Jira/Slack,
+GitHub via MCP) · Phase C 300-case evals + safety set + Azure OpenAI
+comparison · Phase D one-command deployment kit, runbook and onboarding
+playbook · persistent checkpointer · hosted demo.
 
 ## About the author
 

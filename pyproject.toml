@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-dataops-copilot"
-version = "0.4.0"
-description = "Multi-agent copilot that diagnoses data pipeline incidents and proposes validated fixes with human approval."
+version = "0.5.0"
+description = "Multi-agent copilot that diagnoses data pipeline incidents and proposes validated fixes with human approval, with a customer deployment shell (config, RBAC, audit, replay, ROI)."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

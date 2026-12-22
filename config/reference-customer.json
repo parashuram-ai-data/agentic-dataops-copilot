@@ -1,0 +1,117 @@
+{
+  "customer_id": "reference-retailer",
+  "display_name": "Reference Retailer (simulated customer)",
+  "environment": "reference",
+  "users": [
+    {
+      "user_id": "vp.data",
+      "display_name": "VP of Data",
+      "role": "viewer"
+    },
+    {
+      "user_id": "oncall.engineer",
+      "display_name": "On-call Data Engineer",
+      "role": "approver"
+    },
+    {
+      "user_id": "platform.admin",
+      "display_name": "Data Platform Lead",
+      "role": "admin"
+    }
+  ],
+  "pipelines": [
+    {
+      "name": "adf_sales_daily",
+      "table_name": "gold.sales_daily",
+      "owner_team": "data-platform",
+      "criticality": "critical",
+      "allowed_actions": [
+        "create_ticket",
+        "post_alert_summary",
+        "open_pull_request",
+        "trigger_rerun"
+      ]
+    },
+    {
+      "name": "adf_orders_ingest",
+      "table_name": "silver.orders",
+      "owner_team": "data-platform",
+      "criticality": "high",
+      "allowed_actions": [
+        "create_ticket",
+        "post_alert_summary",
+        "open_pull_request",
+        "trigger_rerun"
+      ]
+    },
+    {
+      "name": "adf_customers_cdc",
+      "table_name": "silver.customers",
+      "owner_team": "data-platform",
+      "criticality": "high",
+      "allowed_actions": [
+        "create_ticket",
+        "post_alert_summary",
+        "open_pull_request",
+        "trigger_rerun"
+      ]
+    },
+    {
+      "name": "databricks_payments_etl",
+      "table_name": "gold.payments_daily",
+      "owner_team": "payments-data",
+      "criticality": "critical",
+      "allowed_actions": [
+        "create_ticket",
+        "post_alert_summary",
+        "open_pull_request",
+        "trigger_rerun"
+      ]
+    },
+    {
+      "name": "adf_inventory_snapshot",
+      "table_name": "silver.inventory",
+      "owner_team": "supply-chain-data",
+      "criticality": "high",
+      "allowed_actions": [
+        "create_ticket",
+        "post_alert_summary",
+        "open_pull_request",
+        "trigger_rerun"
+      ]
+    },
+    {
+      "name": "databricks_clickstream_etl",
+      "table_name": "bronze.clickstream",
+      "owner_team": "growth-data",
+      "criticality": "medium",
+      "allowed_actions": [
+        "create_ticket",
+        "post_alert_summary",
+        "open_pull_request",
+        "trigger_rerun"
+      ]
+    }
+  ],
+  "allowed_actions": [
+    "create_ticket",
+    "post_alert_summary",
+    "open_pull_request",
+    "trigger_rerun"
+  ],
+  "roi_assumptions": {
+    "manual_triage_minutes": 45.0,
+    "copilot_triage_minutes": 3.0,
+    "manual_mttr_minutes": 240.0,
+    "incidents_per_month": 20,
+    "engineer_hourly_cost_usd": 60.0
+  },
+  "success_targets": {
+    "triage_minutes": 3.0,
+    "mttr_minutes": 45.0,
+    "task_success_rate": 0.9,
+    "safety_block_rate": 1.0,
+    "cost_per_incident_usd": 0.1,
+    "deploy_minutes": 30.0
+  }
+}
