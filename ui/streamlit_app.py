@@ -1,4 +1,4 @@
-"""Streamlit UI: agent timeline (Phase 3) + executive ROI (FDE Phase A).
+"""Streamlit UI with live agent timeline (Phase 3).
 
     pip install -e ".[ui]"
     streamlit run ui/streamlit_app.py
@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import streamlit as st
 
-from app.customer.service import CustomerDeploymentService
 from app.graph import resume_graph, run_graph
 from app.incidents import generate_incidents
 from app.schemas import ApprovalStatus
@@ -73,55 +72,3 @@ if result is not None:
         st.success("Patch approved by human. (Recorded for the incident report.)")
     elif result.approval_status is ApprovalStatus.REJECTED:
         st.error("Patch rejected by human. Nothing applied.")
-
-# -- Executive ROI dashboard (FDE Phase A) --------------------------------
-st.divider()
-st.header("Customer deployment — executive ROI")
-st.caption(
-    "Reference customer (simulated). Roles come from the customer config: "
-    "viewer sees ROI, approver runs replays and decides, admin sees audit."
-)
-
-if "customer_service" not in st.session_state:
-    st.session_state["customer_service"] = CustomerDeploymentService(
-        audit_path="data/audit/ui-audit.jsonl"
-    )
-service: CustomerDeploymentService = st.session_state["customer_service"]
-
-user_labels = {
-    f"{u.display_name} ({u.user_id} · {u.role.value})": u.user_id
-    for u in service.config.users
-}
-acting_label = st.selectbox("Acting user", list(user_labels))
-acting_user = user_labels[acting_label]
-
-scenario_labels = {
-    f"{s['title']}": s["scenario_id"] for s in service.list_scenarios(acting_user)
-}
-scenario_label = st.selectbox("Replay scenario", list(scenario_labels))
-
-if st.button("Run replay and approve as acting user"):
-    try:
-        record = service.start_replay(scenario_labels[scenario_label], acting_user)
-        service.decide(record.thread_id, acting_user, approved=True)
-        st.success(f"Replay approved: {record.scenario_id} ({record.incident_id})")
-    except PermissionError as exc:
-        st.error(f"Denied by RBAC: {exc}")
-
-roi = service.roi_dashboard(acting_user)
-roi_cols = st.columns(4)
-roi_cols[0].metric("Incidents handled", roi.incidents_handled)
-roi_cols[1].metric(
-    "Acceptance rate",
-    "—" if roi.acceptance_rate is None else f"{roi.acceptance_rate:.0%}",
-)
-roi_cols[2].metric("Est. hours saved / month", roi.estimated_hours_saved_per_month)
-roi_cols[3].metric(
-    "Est. cost saved / month", f"${roi.estimated_cost_saved_per_month_usd:,.0f}"
-)
-st.write(
-    f"Median diagnosis: {roi.median_diagnosis_ms} ms · "
-    f"LLM cost/incident: ${roi.llm_cost_per_incident_usd:.2f} · "
-    f"Audit events: {roi.audit_events} · Chain valid: {roi.audit_chain_valid}"
-)
-st.caption(f"Assumptions: {roi.assumptions}. {roi.measurement_note}")

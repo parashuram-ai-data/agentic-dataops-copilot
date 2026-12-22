@@ -7,7 +7,6 @@ Examples:
     dataops-copilot search-runbooks "schema drift column renamed"
     dataops-copilot tools                # MCP-compatible tool descriptors
     dataops-copilot eval-baseline        # triage accuracy on 50 labelled incidents
-    dataops-copilot customer-demo        # FDE Phase A: replay + RBAC + audit + ROI
 """
 
 from __future__ import annotations
@@ -134,54 +133,6 @@ def _tools(args: argparse.Namespace) -> int:
     return 0
 
 
-def _customer_demo(args: argparse.Namespace) -> int:
-    """FDE Phase A: replay a customer scenario with RBAC, audit and ROI."""
-    from app.customer.config import load_customer_config
-    from app.customer.service import CustomerDeploymentService
-
-    config = load_customer_config(args.config) if args.config else None
-    service = CustomerDeploymentService(config=config, audit_path=args.audit_log)
-    scenario = service.scenarios[args.scenario]
-    print(f"Customer: {service.config.display_name} [{service.config.environment}]")
-    print(f"Scenario: {scenario.title}")
-    print(f"Business impact: {scenario.business_impact}")
-    print(f"Acting user: {args.user} (role derived from customer config)")
-
-    record = service.start_replay(args.scenario, args.user)
-    result = record.result
-    print(
-        f"\nDiagnosis: {result.classification.incident_type.value} "
-        f"severity={result.classification.severity.value} "
-        f"confidence={result.classification.confidence:.2f} "
-        f"in {result.duration_ms} ms"
-    )
-    print(f"Root cause: {result.report.root_cause}")
-    if result.patch:
-        print(f"Proposed fix ({result.patch.fix_class}): {result.patch.sql}")
-    if result.validation:
-        print(f"Sandbox validation: {'PASSED' if result.validation.passed else 'FAILED'}")
-
-    record = service.decide(record.thread_id, args.user, approved=not args.reject)
-    print(f"Human decision by {record.decided_by}: {record.result.approval_status.value}")
-
-    roi = service.roi_dashboard(args.user)
-    print("\nExecutive ROI dashboard:")
-    print(f"  incidents handled: {roi.incidents_handled} "
-          f"(approved={roi.approved}, rejected={roi.rejected}, "
-          f"awaiting={roi.awaiting_approval})")
-    print(f"  acceptance rate: {roi.acceptance_rate}")
-    print(f"  median diagnosis: {roi.median_diagnosis_ms} ms, "
-          f"LLM cost/incident: ${roi.llm_cost_per_incident_usd:.2f}")
-    print(f"  estimated triage saved: "
-          f"{roi.estimated_triage_minutes_saved_per_incident} min/incident, "
-          f"{roi.estimated_hours_saved_per_month} h/month, "
-          f"${roi.estimated_cost_saved_per_month_usd}/month")
-    print(f"  assumptions: {roi.assumptions}")
-    print(f"  audit events: {roi.audit_events}, chain valid: {roi.audit_chain_valid}")
-    print(f"  note: {roi.measurement_note}")
-    return 0
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dataops-copilot")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -217,20 +168,6 @@ def main(argv: list[str] | None = None) -> int:
     gen.add_argument("--seed", type=int, default=42)
     gen.add_argument("--out", default="data/generated/incidents.json")
     gen.set_defaults(func=_generate)
-
-    customer = sub.add_parser(
-        "customer-demo",
-        help="FDE Phase A: replay a customer scenario with RBAC, audit and ROI",
-    )
-    customer.add_argument("--scenario", default="schema_drift")
-    customer.add_argument("--user", default="oncall.engineer")
-    customer.add_argument("--reject", action="store_true", help="Reject instead of approve")
-    customer.add_argument("--config", default=None, help="Customer config JSON path")
-    customer.add_argument(
-        "--audit-log", default="data/audit/customer-audit.jsonl",
-        help="Append-only audit log path",
-    )
-    customer.set_defaults(func=_customer_demo)
 
     args = parser.parse_args(argv)
     return args.func(args)
